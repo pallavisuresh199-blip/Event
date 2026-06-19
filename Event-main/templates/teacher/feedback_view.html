@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+
+{% block title %}Feedback - {{ activity.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Feedback Report</h4>
+        <p class="text-muted small">Responses for: {{ activity.title }}</p>
+    </div>
+    <a href="{{ url_for('teacher.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body p-4">
+                <div class="display-5 fw-bold text-primary">{{ avg_rating }}</div>
+                <div class="text-muted small text-uppercase fw-bold">Average Rating</div>
+                <div class="mt-2 text-warning">
+                    {% for i in range(5) %}
+                        {% if avg_rating >= i + 1 %}<i class="bi bi-star-fill"></i>
+                        {% elif avg_rating >= i + 0.5 %}<i class="bi bi-star-half"></i>
+                        {% else %}<i class="bi bi-star"></i>{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body p-4">
+                <div class="display-5 fw-bold text-info">{{ avg_interactivity }}</div>
+                <div class="text-muted small text-uppercase fw-bold">Avg Interactivity</div>
+                <div class="small text-muted mt-2">Scale of 1-5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body p-4">
+                <div class="display-5 fw-bold text-dark">{{ count }}</div>
+                <div class="text-muted small text-uppercase fw-bold">Total Responses</div>
+                <div class="small text-muted mt-2">from attendees</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="bg-light small text-uppercase fw-bold">
+                <tr>
+                    <th class="px-4">Student</th>
+                    <th class="text-center">Rating</th>
+                    <th class="text-center">Interactivity</th>
+                    <th>Comments & Suggestions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for feed, sname, semail in feedbacks %}
+                    <tr>
+                        <td class="px-4">
+                            <div class="fw-bold">{{ sname }}</div>
+                            <div class="text-muted small">{{ semail }}</div>
+                            <div class="text-muted x-small mt-1">{{ feed.created_at.strftime('%d %b %Y') }}</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3">{{ feed.rating or '-' }} ★</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-info-subtle text-info rounded-pill px-3">{{ feed.interactivity_rating or '-' }}/5</span>
+                        </td>
+                        <td>
+                            {% if feed.comments %}<div class="small mb-1"><span class="fw-bold text-muted">EXP:</span> {{ feed.comments }}</div>{% endif %}
+                            {% if feed.improvements %}<div class="small mb-1 text-danger"><span class="fw-bold">IMP:</span> {{ feed.improvements }}</div>{% endif %}
+                            {% if feed.suggestions %}<div class="small text-success"><span class="fw-bold">SUGG:</span> {{ feed.suggestions }}</div>{% endif %}
+                            {% if not feed.comments and not feed.improvements and not feed.suggestions %}<span class="text-muted small italic">No text provided</span>{% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center py-5 text-muted">No responses yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+TABLES:
+- activities
+- activity_gallery
+- activity_winners
+- event_attendance
+- feedbacks
+- notices
+- password_resets
+- registrations
+- team_members
+- teams
+- users
+
+REGISTRATIONS STRUCTURE:
+id | int(11)
+student_id | int(11)
+activity_id | int(11)
+status | enum('registered','cancelled')
+registered_at | datetime
+team_name | varchar(120)
+team_emails | text
+attended | tinyint(1)
+certificate_sent | tinyint(1)
+team_members | text
+
+TEAMS STRUCTURE (if exists):
+id | int(11)
+activity_id | int(11)
+team_name | varchar(120)
+leader_id | int(11)
+created_at | datetime
+
+TEAM_MEMBERS STRUCTURE (if exists):
+id | int(11)
+team_id | int(11)
+student_id | int(11)
+name | varchar(120)
+usn | varchar(20)
+email | varchar(150)
+department | varchar(120)
+is_lead | tinyint(1)
+joined_at | datetime

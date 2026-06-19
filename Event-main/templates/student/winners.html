@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+
+{% block title %}Winners - {{ activity.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-0">Winners</h4>
+                <div class="text-muted small">Activity: {{ activity.title }}</div>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm" onclick="window.history.back()">Back</button>
+        </div>
+
+        {% if activity.winner_photo_path %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4 text-center">
+                    <h6 class="fw-bold mb-3 text-start">Winners Photo</h6>
+                    <img src="{{ url_for('static', filename=activity.winner_photo_path.replace('uploads/', '')) if activity.winner_photo_path.startswith('uploads/') else activity.winner_photo_path }}" class="img-fluid rounded shadow-sm" style="max-height: 400px;" alt="Winners Group Photo">
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="card border-0 shadow-sm overflow-hidden mb-4" style="border-radius: 20px;">
+            <div class="card-header bg-white py-3 border-0">
+                <h5 class="fw-bold mb-0 text-muted small text-uppercase" style="letter-spacing: 1px;">Winners & Achievements</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-professional align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="px-4">Position</th>
+                            {% if activity.team_mode != 'SINGLE' %}<th>Team</th>{% endif %}
+                            <th>Name</th>
+                            <th>USN</th>
+                            <th>Dept</th>
+                            <th class="text-center">Sem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for win in winners %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        {% if win.image_path %}
+                                            <img src="{{ url_for('static', filename=win.image_path.replace('static/', '')) }}" alt="Winner" class="rounded-circle shadow-sm border" style="width:40px;height:40px;object-fit:cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center border" style="width:40px;height:40px;">
+                                                <i class="bi bi-person text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <span class="fw-bold fs-6">{{ pos_labels[win.position] or win.position }}</span>
+                                    </div>
+                                </td>
+                                {% if activity.team_mode != 'SINGLE' %}<td class="text-muted">{{ win.team_name or '-' }}</td>{% endif %}
+                                <td class="fw-semibold">{{ win.winner_name or '-' }}</td>
+                                <td class="font-monospace small">{{ win.winner_usn or '-' }}</td>
+                                <td>{{ win.winner_dept or '-' }}</td>
+                                <td class="text-center">{{ win.winner_sem or '-' }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="{{ '6' if activity.team_mode != 'SINGLE' else '5' }}" class="text-center text-muted py-5">
+                                <i class="bi bi-trophy display-4 d-block mb-3 opacity-25"></i>
+                                No winners recorded yet.
+                            </td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

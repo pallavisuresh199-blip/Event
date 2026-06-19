@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+
+{% block title %}Event Dashboard - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="p-4 p-md-5 mb-4 hero-banner text-white shadow-sm" style="background: linear-gradient(135deg, var(--navbar-bg), var(--success-color)); border-radius: 20px;">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <div class="h3 fw-bold mb-1">Event Dashboard</div>
+        <p class="text-white-50 mb-0 opacity-75">Curate and manage high-impact institutional events.</p>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a class="btn btn-light rounded-pill px-4 fw-bold text-success shadow-sm" href="{{ url_for('teacher.index') }}">Back to Activities</a>
+        <a class="btn btn-warning rounded-pill px-4 ms-2 fw-bold text-white shadow-sm" href="{{ url_for('teacher.new_activity', type='event') }}">+ Create Event</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-primary">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase fw-bold mb-1">Total Events</div>
+          <div class="fs-3 fw-bold text-primary">{{ total }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-success">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase fw-bold mb-1">Published</div>
+          <div class="fs-3 fw-bold text-success">{{ published }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-warning">
+        <div class="card-body">
+          <div class="text-muted small text-uppercase fw-bold mb-1">Drafts</div>
+          <div class="fs-3 fw-bold text-warning">{{ drafts }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if activities %}
+  <div class="cards-grid">
+    {% for activity, reg_count in activities %}
+    <div class="event-card">
+      <div class="event-card-header">
+        <span class="event-type-badge">Event</span>
+        <h3 class="event-card-title">{{ activity.title }}</h3>
+        <div class="event-card-meta">
+          <div class="event-card-meta-item">
+            <i class="bi bi-calendar3"></i>
+            <span>{{ activity.date }}</span>
+          </div>
+          <div class="event-card-meta-item">
+            <i class="bi bi-clock-fill"></i>
+            <span>{{ activity.start_time.strftime('%H:%M') if activity.start_time else '-' }} - {{ activity.end_time.strftime('%H:%M') if activity.end_time else '-' }}</span>
+          </div>
+          <div class="event-card-meta-item">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span>{{ activity.location }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="event-card-body">
+        <div class="activity-card-badges">
+          <span class="activity-badge status-{{ activity.status.lower() }}">{{ activity.status }}</span>
+          <span class="activity-badge approval-{{ activity.approval_status.lower() }}">{{ activity.approval_status }}</span>
+        </div>
+        
+        <div class="event-card-stats">
+          <div class="event-stat-item">
+            <span class="event-stat-value">{{ reg_count }}</span>
+            <span class="event-stat-label">Participants</span>
+          </div>
+          <div class="event-stat-item">
+            <span class="event-stat-value">
+              <i class="bi bi-{{ 'check-circle-fill' if activity.status == 'PUBLISHED' else 'clock-fill' }}"></i>
+            </span>
+            <span class="event-stat-label">{{ 'Live' if activity.status == 'PUBLISHED' else 'Scheduled' }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="event-card-footer">
+        <div class="event-card-actions">
+          <a href="{{ url_for('teacher.edit_activity', id=activity.id) }}" class="card-action-btn btn-primary-card" title="Edit">
+            <i class="bi bi-pencil-square"></i> Edit
+          </a>
+          <a href="{{ url_for('teacher.report_view', id=activity.id) }}" class="card-action-btn btn-outline-card" title="Report">
+            <i class="bi bi-file-earmark-bar-graph"></i> Report
+          </a>
+          {% if activity.status == 'PUBLISHED' %}
+          <a href="{{ url_for('teacher.end_activity', id=activity.id) }}" class="card-action-btn btn-danger-card" title="Close">
+            <i class="bi bi-stop-circle-fill"></i> Close
+          </a>
+          {% endif %}
+          <form action="{{ url_for('teacher.delete_activity', id=activity.id) }}" method="POST" onsubmit="return confirm('Are you sure?')" style="flex: 1; min-width: 100px;">
+            <button type="submit" class="card-action-btn btn-danger-card w-100" title="Delete">
+              <i class="bi bi-trash3-fill"></i> Delete
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="dashboard-card text-center py-5">
+    <i class="bi bi-calendar-x display-4 d-block mb-3 opacity-25"></i>
+    <p class="text-muted">No events found.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

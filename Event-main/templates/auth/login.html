@@ -1,0 +1,212 @@
+{% extends "layout.html" %}
+{% set no_container = True %}
+
+{% block title %}Login - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="auth-container flip-auth-layout">
+  <div id="flipAuthContainer" class="flip-auth-container close">
+    <div class="login">
+      <div class="content">
+        <div class="auth-header text-center mb-4">
+          <div class="auth-icon-premium">
+            <i class="bi bi-shield-lock"></i>
+          </div>
+          <h2 class="auth-title">Welcome Back!</h2>
+          <p class="auth-subtitle text-muted fw-medium">Sign in to access your portal</p>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.login') }}" class="auth-form flip-auth-form">
+          <div class="form-group-custom">
+            <label class="form-label-custom">
+              <i class="bi bi-person-badge text-amethyst"></i>
+              <span>Select Your Role</span>
+            </label>
+            <select name="role" id="roleSelect" class="form-control-custom" required onchange="updateLoginField()">
+              <option value="">Choose your role...</option>
+              <option value="HOD">Account: HOD (Head of Department)</option>
+              <option value="TEACHER">Account: Teacher</option>
+              <option value="STUDENT">Account: Student</option>
+            </select>
+          </div>
+
+          <div class="form-group-custom">
+            <label class="form-label-custom">
+              <i id="loginIcon" class="bi bi-person-circle text-amethyst"></i>
+              <span id="loginLabel">Email or USN</span>
+            </label>
+            <input type="text" name="login_id" id="loginInput" class="form-control-custom" required placeholder="Select role first">
+          </div>
+          
+          <div class="form-group-custom">
+            <div class="d-flex justify-content-between mb-1">
+              <label for="passwordField" class="form-label-custom mb-0">
+                <i class="bi bi-key-fill text-amethyst"></i>
+                <span>Password</span>
+              </label>
+              <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none">Forgot Password?</a>
+            </div>
+            <div class="flip-password-field">
+              <input id="passwordField" type="password" name="password" class="form-control-custom" required placeholder="Enter your password">
+              <button type="button" id="togglePassword" aria-label="Toggle password" class="flip-password-toggle">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn-auth-primary-premium flip-submit">
+            <span>Sign Into Account</span>
+          </button>
+
+          <div class="auth-divider my-4">
+            <span>or sign in with</span>
+          </div>
+
+          <div id="g_id_onload"
+               data-client_id="{{ config['GOOGLE_CLIENT_ID'] }}"
+               data-context="signin"
+               data-ux_mode="popup"
+               data-callback="handleCredentialResponse"
+               data-auto_prompt="false">
+          </div>
+
+          <div class="g_id_signin"
+               data-type="standard"
+               data-shape="rectangular"
+               data-theme="outline"
+               data-text="signin_with"
+               data-size="large"
+               data-logo_alignment="left"
+               data-width="380">
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="page front">
+      <div class="content">
+        <div class="flip-page-icon"><i class="bi bi-lightning-charge"></i></div>
+        <h1 class="flip-heading">New Here?</h1>
+        <p class="flip-subheading">Gain access to the department's most streamlined activity manager.</p>
+        <button type="button" id="registerTrigger" class="flip-page-button">
+          Register
+          <span class="flip-arrow">➜</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="page back">
+      <div class="content">
+        <div class="flip-page-icon"><i class="bi bi-shield-check"></i></div>
+        <h1 class="flip-heading">Returning Access?</h1>
+        <p class="flip-subheading">Securely log in to continue managing your department activities.</p>
+        <button type="button" id="loginTrigger" class="flip-page-button">
+          <span class="flip-arrow">←</span>
+          LogIn
+        </button>
+      </div>
+    </div>
+
+    <div class="register">
+      <div class="content">
+        <h1 class="flip-heading">Create Your Account</h1>
+        <p class="flip-subheading">Head over to the registration page and sign up to start managing your club activities.</p>
+        <div class="flip-register-cta">
+          <a href="{{ url_for('auth.signup') }}" class="flip-register-button-premium">
+            Create Access Now
+          </a>
+          <p class="flip-footnote">Need help? Contact your department head for account approval.</p>
+        </div>
+      </div>		
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateLoginField() {
+      var role = document.getElementById('roleSelect').value;
+      var label = document.getElementById('loginLabel');
+      var icon = document.getElementById('loginIcon');
+      var input = document.getElementById('loginInput');
+      
+      if (role === 'STUDENT') {
+        label.textContent = 'USN';
+        icon.className = 'bi bi-card-text text-amethyst';
+        input.placeholder = 'Enter your USN (e.g. 1GD23CS001)';
+        input.type = 'text';
+      } else if (role === 'HOD' || role === 'TEACHER') {
+        label.textContent = 'Email Address';
+        icon.className = 'bi bi-envelope-at text-amethyst';
+        input.placeholder = 'Enter your College Email';
+        input.type = 'email';
+      } else {
+        label.textContent = 'Email or USN';
+        icon.className = 'bi bi-person-circle text-amethyst';
+        input.placeholder = 'Select your role to continue';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', updateLoginField);
+
+    (function(){
+      var btn = document.getElementById('togglePassword');
+      var field = document.getElementById('passwordField');
+      if(btn && field){
+        btn.addEventListener('click', function(){
+          const isPwd = field.type === 'password';
+          var icon = btn.querySelector('i');
+          field.setAttribute('type', isPwd ? 'text' : 'password');
+          if (icon) {
+            icon.className = isPwd ? 'bi bi-eye-slash' : 'bi bi-eye';
+          }
+        });
+      }
+    })();
+
+    (function(){
+      var registerButton = document.getElementById('registerTrigger');
+      var loginButton = document.getElementById('loginTrigger');
+      var container = document.getElementById('flipAuthContainer');
+
+      if (registerButton && container) {
+        registerButton.addEventListener('click', function(){
+          container.classList.add('active');
+          container.classList.remove('close');
+        });
+      }
+
+      if (loginButton && container) {
+        loginButton.addEventListener('click', function(){
+          container.classList.add('close');
+          container.classList.remove('active');
+        });
+      }
+    })();
+
+    function handleCredentialResponse(response) {
+      // Send the token to your backend
+      const formData = new FormData();
+      formData.append('credential', response.credential);
+
+      fetch('/auth/google-verify', {
+        method: 'POST',
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          window.location.href = data.redirect;
+        } else {
+          alert('Google Login Failed: ' + data.message);
+        }
+      })
+      .catch(err => {
+        console.error('Error:', err);
+        alert('An error occurred during Google Sign-in.');
+      });
+    }
+</script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "layout.html" %}
+
+{% block title %}Sign Up - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="container py-5">
+    <div class="row justify-content-center align-items-center min-vh-50">
+      <div class="col-md-7 col-lg-6">
+        <div class="auth-card">
+          <div class="auth-header text-center mb-4">
+            <div class="auth-icon-premium">
+              <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h2 class="auth-title">Create Your Account</h2>
+            <p class="auth-subtitle text-muted fw-medium">Join us and start managing activities</p>
+          </div>
+          
+          <form method="post" action="{{ url_for('auth.signup') }}" class="auth-form">
+            <div class="row">
+                <div class="col-md-6 form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="bi bi-person-fill text-amethyst"></i>
+                        <span>Full Name</span>
+                    </label>
+                    <input type="text" name="name" class="form-control-custom" required placeholder="Enter your full name" value="{{ request.form.get('name', '') }}">
+                </div>
+                
+                <div class="col-md-6 form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="bi bi-envelope-fill text-amethyst"></i>
+                        <span>Email Address</span>
+                    </label>
+                    <input type="email" name="email" class="form-control-custom" required placeholder="you@college.edu" value="{{ request.form.get('email', '') }}">
+                </div>
+            </div>
+
+            <div class="form-group-custom">
+              <label class="form-label-custom">
+                <i class="bi bi-person-badge-fill text-amethyst"></i>
+                <span>Select Your Role</span>
+              </label>
+              <select name="role" id="roleSelect" class="form-control-custom" required onchange="toggleStudentFields()">
+                <option value="">Choose your role...</option>
+                <option value="HOD">Account: HOD (Head of Department)</option>
+                <option value="TEACHER">Account: Teacher</option>
+                <option value="STUDENT">Account: Student</option>
+              </select>
+            </div>
+            
+            <div id="studentFields" style="display: none;">
+              <div class="row">
+                  <div class="col-md-7 form-group-custom">
+                    <label class="form-label-custom">
+                      <i class="bi bi-card-text text-amethyst"></i>
+                      <span>USN <small class="text-muted">(Student ID)</small></span>
+                    </label>
+                    <input type="text" name="usn" class="form-control-custom" placeholder="e.g. 1GD23CS001" value="{{ request.form.get('usn', '') }}">
+                  </div>
+    
+                  <div class="col-md-5 form-group-custom">
+                    <label class="form-label-custom">
+                      <i class="bi bi-calendar3 text-amethyst"></i>
+                      <span>Semester</span>
+                    </label>
+                    <select name="semester" class="form-control-custom">
+                      <option value="">Choose...</option>
+                      {% for i in range(1, 9) %}
+                        <option value="{{ i }}" {{ 'selected' if request.form.get('semester') == i|string }}>{{ i }} Semester</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+              </div>
+            </div>
+            
+            <div class="form-group-custom">
+              <label class="form-label-custom">
+                <i class="bi bi-building-fill text-amethyst"></i>
+                <span>Department <small class="text-muted">(Optional)</small></span>
+              </label>
+              <input type="text" name="department" class="form-control-custom" placeholder="e.g., CSE, AI-ML, ECE" value="{{ request.form.get('department', '') }}">
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 form-group-custom">
+                  <label class="form-label-custom">
+                    <i class="bi bi-key-fill text-amethyst"></i>
+                    <span>Password</span>
+                  </label>
+                  <div class="position-relative">
+                    <input type="password" id="password" name="password" class="form-control-custom pe-5" required minlength="6" placeholder="Min 6 characters">
+                    <button type="button" class="btn btn-link p-0 position-absolute top-50 end-0 translate-middle-y me-3 text-amethyst text-decoration-none small" tabindex="-1" onclick="togglePassword('password', this)">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                </div>
+                
+                <div class="col-md-6 form-group-custom">
+                  <label class="form-label-custom">
+                    <i class="bi bi-shield-lock-fill text-amethyst"></i>
+                    <span>Confirm</span>
+                  </label>
+                  <div class="position-relative">
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control-custom pe-5" required minlength="6" placeholder="Re-enter password">
+                    <button type="button" class="btn btn-link p-0 position-absolute top-50 end-0 translate-middle-y me-3 text-amethyst text-decoration-none small" tabindex="-1" onclick="togglePassword('confirm_password', this)">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="bi bi-question-circle-fill text-amethyst"></i>
+                        <span>Security Question</span>
+                    </label>
+                    <select name="security_question" class="form-control-custom" required>
+                        <option value="">Select a question...</option>
+                        <option value="What was your first pet's name?">What was your first pet's name?</option>
+                        <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+                        <option value="What city were you born in?">What city were you born in?</option>
+                        <option value="What was the name of your first school?">What was the name of your first school?</option>
+                        <option value="What is your favorite book?">What is your favorite book?</option>
+                    </select>
+                </div>
+                <div class="col-md-6 form-group-custom">
+                    <label class="form-label-custom">
+                        <i class="bi bi-patch-check-fill text-amethyst"></i>
+                        <span>Security Answer</span>
+                    </label>
+                    <input type="text" name="security_answer" class="form-control-custom" required placeholder="Your secret answer">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-auth-primary-premium btn-unique-glow">
+              <span>Register Account</span>
+            </button>
+          </form>
+          
+          <div class="auth-divider">
+            <span>or</span>
+          </div>
+          
+          <div class="auth-footer text-center">
+            <p class="auth-footer-text">
+              Already have an account? 
+              <a href="{{ url_for('auth.login') }}" class="auth-link text-amethyst fw-bold">Login here</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function togglePassword(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    var icon = btn.querySelector('i');
+    const isPassword = input.type === 'password';
+    input.type = isPassword ? 'text' : 'password';
+    if (icon) {
+      icon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+    }
+  }
+
+  function toggleStudentFields() {
+    var role = document.getElementById('roleSelect').value;
+    var fields = document.getElementById('studentFields');
+    if (role === 'STUDENT') {
+      fields.style.display = 'block';
+    } else {
+      fields.style.display = 'none';
+      fields.querySelectorAll('input, select').forEach(el => el.value = '');
+    }
+  }
+
+  // Handle previous role selection
+  document.addEventListener('DOMContentLoaded', toggleStudentFields);
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block title %}Quarter {{ q[1] }} Activities - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-0">Quarter {{ q[1] }} Activities</h2>
+      <p class="text-muted">Reviewing activities for {{ q }} Institutional Performance.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('teacher.quarterly_report_view', q=q) }}" class="btn btn-dark rounded-pill shadow-sm" target="_blank">
+        <i class="bi bi-file-earmark-pdf-fill"></i> View Consolidated Report
+      </a>
+      <a href="{{ url_for('teacher.index') }}" class="btn btn-outline-dark rounded-pill shadow-sm">Back to Dashboard</a>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 20px;">
+    <div class="table-responsive">
+      <table class="table table-professional align-middle mb-0 table-hover">
+        <thead>
+          <tr>
+            <th>Title</th><th>Date</th><th>Location</th><th>Level</th><th>Status</th><th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for activity in activities %}
+            <tr>
+              <td class="fw-bold">{{ activity.title }}</td>
+              <td class="text-muted">{{ activity.date }}</td>
+              <td class="text-muted">{{ activity.location }}</td>
+              <td><span class="badge bg-info text-uppercase">{{ activity.iic_level or 'N/A' }}</span></td>
+              <td><span class="badge badge-pill-custom bg-{{ 'success' if activity.status == 'PUBLISHED' else 'secondary' }} text-uppercase">{{ activity.status }}</span></td>
+              <td class="text-end">
+                <a href="{{ url_for('teacher.report_view', id=activity.id) }}" class="btn btn-sm btn-dark rounded-pill px-3" target="_blank">View Report</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-5">
+              <i class="bi bi-folder-x display-4 d-block mb-3 opacity-25"></i>
+              No activities found for this quarter.
+            </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+Array
+(
+    [0] => Array
+        (
+            [name] => Student A
+            [email] => a@report.com
+            [department] => CS
+            [team_name] => Alpha
+            [team_emails] => c@report.com,d@report.com
+        )
+
+    [1] => Array
+        (
+            [name] => Student B
+            [email] => b@report.com
+            [department] => IS
+            [team_name] => 
+            [team_emails] => 
+        )
+
+)

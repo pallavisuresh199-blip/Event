@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+
+{% block title %}Analytics - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Analytics Overview</h3>
+    <a href="{{ url_for('hod.index') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+</div>
+
+<div class="row g-3 mb-4 text-center">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+            <div class="text-muted small text-uppercase">Total Events</div>
+            <div class="fs-4 fw-bold">{{ tot_events }}</div>
+        </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+            <div class="text-muted small text-uppercase">Approved Events</div>
+            <div class="fs-4 fw-bold text-success">{{ tot_approved }}</div>
+        </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+            <div class="text-muted small text-uppercase">Total Registrations</div>
+            <div class="fs-4 fw-bold text-primary">{{ tot_reg }}</div>
+        </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+            <div class="text-muted small text-uppercase">Participation Rate</div>
+            <div class="fs-4 fw-bold text-warning">{{ participation_rate }}%</div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-bold mb-3">Top Teachers (by events)</h5>
+        <ul class="list-group list-group-flush">
+          {% for name, count in top_teachers %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ name }}</span><span class="badge bg-secondary">{{ count }}</span>
+            </li>
+          {% else %}
+            <li class="list-group-item text-muted">No data available.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-bold mb-3">Top Students (by registrations)</h5>
+        <ul class="list-group list-group-flush">
+          {% for name, count in top_students %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ name }}</span><span class="badge bg-secondary">{{ count }}</span>
+            </li>
+          {% else %}
+            <li class="list-group-item text-muted">No data available.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

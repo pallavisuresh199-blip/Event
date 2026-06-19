@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}Reject Activity - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h4 class="fw-bold mb-3">Reject Activity: {{ activity.title }}</h4>
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label">Reason (optional)</label>
+            <textarea name="reason" class="form-control" rows="4" placeholder="Provide a reason for rejection (optional)"></textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-danger">Confirm Rejection</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('hod.index') }}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

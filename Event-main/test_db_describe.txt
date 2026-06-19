@@ -1,0 +1,1 @@
+id | student_id | activity_id | status | registered_at | team_name | team_emails | attended | certificate_sent | team_members | 

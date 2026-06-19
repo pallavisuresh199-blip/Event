@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+
+{% block title %}Feedback - {{ activity.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h4 class="fw-bold mb-4">Feedback – {{ activity.title }}</h4>
+                
+                {% if existing_feedback %}
+                    <div class="py-5">
+                        <div class="mb-4 text-success display-1"><i class="bi bi-check-circle-fill"></i></div>
+                        <h3 class="fw-bold">Thank You!</h3>
+                        <p class="text-muted lead">Your feedback has been successfully recorded. We appreciate your input!</p>
+                        <a href="{{ url_for('student.index') }}" class="btn btn-primary mt-3 px-4">Return to Dashboard</a>
+                    </div>
+                {% else %}
+                    <p class="lead mb-4">Please provide your feedback for this activity. Your responses help us improve future events.</p>
+                    
+                    {% if activity.feedback_url %}
+                        <div class="bg-light p-4 rounded mb-4">
+                            <p class="small text-muted mb-3">The teacher has provided an external feedback form (e.g., Google Forms).</p>
+                            <form id="externalFeedbackForm" method="post">
+                                <input type="hidden" name="external_submit" value="1">
+                                <a href="{{ activity.feedback_url }}" target="_blank" class="btn btn-primary btn-lg px-5 shadow-sm" onclick="document.getElementById('externalFeedbackForm').submit();">
+                                    <i class="bi bi-box-arrow-up-right me-2"></i> Open Feedback Form
+                                </a>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning border-0 shadow-sm">
+                            <i class="bi bi-exclamation-triangle me-2"></i> No specific feedback link provided. Please contact your teacher if you were expecting one.
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        <a href="{{ url_for('student.index') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

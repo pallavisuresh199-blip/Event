@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+
+{% block title %}Manage Winners - {{ activity.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">Winners & Gallery</h4>
+            <a href="{{ url_for('teacher.index') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4 overflow-hidden" style="border-radius: 20px;">
+            <div class="card-header bg-white py-3 border-0">
+                <h5 class="fw-bold mb-0 text-muted small text-uppercase" style="letter-spacing: 1px;">Winners List</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-professional align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Position</th>
+                            <th>Team</th>
+                            <th>Name</th>
+                            <th>USN</th>
+                            <th>Dept</th>
+                            <th class="text-center">Sem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pos, label in [('FIRST', '1st'), ('SECOND', '2nd'), ('THIRD', '3rd')] %}
+                        {% set win = winners_map.get(pos) %}
+                        <tr>
+                            <td class="fw-bold">
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if win and win.image_path %}
+                                        <img src="{{ url_for('static', filename=win.image_path) }}" class="rounded-circle shadow-sm border" style="width: 32px; height: 32px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center border" style="width: 32px; height: 32px;">
+                                            <i class="bi bi-person text-muted small"></i>
+                                        </div>
+                                    {% endif %}
+                                    <span class="fs-6">{{ label }}</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">{{ win.team_name or '-' if win else '-' }}</td>
+                            <td class="fw-semibold">{{ win.winner_name or '-' if win else '-' }}</td>
+                            <td class="font-monospace small">{{ win.winner_usn or '-' if win else '-' }}</td>
+                            <td>{{ win.winner_dept or '-' if win else '-' }}</td>
+                            <td class="text-center">{{ win.winner_sem or '-' if win else '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4 p-md-5">
+                <h5 class="fw-bold mb-4">Update Winners & Photos</h5>
+                <form method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="form_type" value="winners">
+                    
+                    <div class="row g-4">
+                        {% for pos, label, prefix in [('FIRST', '1st Place', 'first'), ('SECOND', '2nd Place', 'second'), ('THIRD', '3rd Place', 'third')] %}
+                            <div class="col-md-4">
+                                <div class="p-3 border rounded h-100 bg-light-subtle">
+                                    <h6 class="fw-bold text-primary mb-3">{{ label }}</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label class="small fw-bold text-uppercase opacity-75">Winner Type</label>
+                                        <select name="{{ prefix }}_type" class="form-select form-select-sm" onchange="toggleWinnerType('{{ prefix }}', this.value)">
+                                            <option value="individual" {% if not winners_map[pos] or winners_map[pos].winner_name %}selected{% endif %}>Individual</option>
+                                            <option value="team" {% if winners_map[pos] and winners_map[pos].team_name %}selected{% endif %}>Team</option>
+                                        </select>
+                                    </div>
+
+                                    <div id="{{ prefix }}_ind_div" {% if winners_map[pos] and winners_map[pos].team_name %}style="display:none;"{% endif %}>
+                                        <label class="small fw-bold text-uppercase opacity-75">Student</label>
+                                        <select name="{{ prefix }}_name_sel" class="form-select form-select-sm mb-2 shadow-sm">
+                                            <option value="">-- Select Student --</option>
+                                            {% for stud in participants %}
+                                                <option value="{{ stud.name }}" {% if winners_map[pos] and winners_map[pos].winner_name == stud.name %}selected{% endif %}>{{ stud.name }} ({{ stud.usn }})</option>
+                                            {% endfor %}
+                                        </select>
+                                        <input type="text" name="{{ prefix }}_name" class="form-control form-control-sm" placeholder="Or custom name" value="{{ (winners_map[pos].winner_name if winners_map[pos] else '') }}">
+                                    </div>
+
+                                    <div id="{{ prefix }}_team_div" {% if not winners_map[pos] or not winners_map[pos].team_name %}style="display:none;"{% endif %}>
+                                        <label class="small fw-bold text-uppercase opacity-75">Team</label>
+                                        <select name="{{ prefix }}_team_sel" class="form-select form-select-sm mb-2 shadow-sm">
+                                            <option value="">-- Select Team --</option>
+                                            {% for tname in teams %}
+                                                <option value="{{ tname }}" {% if winners_map[pos] and winners_map[pos].team_name == tname %}selected{% endif %}>{{ tname }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <input type="text" name="{{ prefix }}_team" class="form-control form-control-sm" placeholder="Or custom team" value="{{ (winners_map[pos].team_name if winners_map[pos] else '') }}">
+                                    </div>
+
+                                    <div class="mt-3">
+                                        <label class="small fw-bold text-uppercase opacity-75">Upload/Change Photo</label>
+                                        <input type="file" name="{{ prefix }}_photo" class="form-control form-control-sm bg-white" accept="image/*">
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4 text-end">
+                        <button type="submit" class="btn btn-primary px-5 rounded-pill fw-bold shadow-sm">
+                            <i class="bi bi-save"></i> Save All Winners
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Event Gallery</h5>
+                    <form method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                        <input type="hidden" name="form_type" value="gallery">
+                        <input type="file" name="gallery_photos[]" class="form-control form-control-sm w-auto" multiple accept="image/*">
+                        <button type="submit" class="btn btn-sm btn-outline-primary fw-bold px-3">Upload</button>
+                    </form>
+                </div>
+                
+                <div class="row g-3">
+                    {% for img in gallery %}
+                        <div class="col-md-4">
+                            <div class="position-relative group">
+                                <img src="{{ url_for('static', filename=img.image_path) }}" class="img-fluid rounded shadow-sm border" style="height: 150px; width: 100%; object-fit: cover;">
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="col-12 text-center py-5 text-muted border rounded bg-light-subtle">
+                            <i class="bi bi-images display-4 opacity-25 d-block mb-2"></i>
+                            No images in gallery yet.
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleWinnerType(prefix, val) {
+    document.getElementById(prefix + '_ind_div').style.display = (val === 'individual' ? 'block' : 'none');
+    document.getElementById(prefix + '_team_div').style.display = (val === 'team' ? 'block' : 'none');
+}
+</script>
+{% endblock %}

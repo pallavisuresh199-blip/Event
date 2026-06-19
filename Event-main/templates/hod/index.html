@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+
+{% block title %}HOD Dashboard - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 mb-4 hero-banner text-white shadow-sm" style="background: linear-gradient(135deg, var(--navbar-bg), var(--info-color)); border-radius: 20px;">
+  <div class="row align-items-center">
+    <div class="col-md-9">
+      <div class="h3 fw-bold mb-1">HOD Dashboard</div>
+      <p class="text-white-50 mb-3 opacity-75">Oversee and departmental club activities and institutional performance.</p>
+      <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('hod.notices') }}" class="btn btn-light btn-sm rounded-pill px-3 fw-bold shadow-sm text-info"><i class="bi bi-bell-fill"></i> Notifications</a>
+            <div class="dropdown">
+                <button class="btn btn-light btn-sm rounded-pill px-3 fw-bold shadow-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger"></i> Reports
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                    <li><h6 class="dropdown-header">Quarterly Reports</h6></li>
+                    <li><a class="dropdown-item" href="{{ url_for('hod.quarterly_activities', q='Q1') }}">Quarter 1</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('hod.quarterly_activities', q='Q2') }}">Quarter 2</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('hod.quarterly_activities', q='Q3') }}">Quarter 3</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('hod.quarterly_activities', q='Q4') }}">Quarter 4</a></li>
+                    <li><hr class="dropdown-divider mx-2"></li>
+                    <li><a class="dropdown-item fw-bold text-primary" href="{{ url_for('hod.annual_report') }}"><i class="bi bi-star-fill"></i> Annual Report</a></li>
+                </ul>
+            </div>
+            <a href="{{ url_for('hod.events') }}" class="btn btn-emerald btn-sm rounded-pill px-3 fw-bold shadow-sm text-white" style="background: var(--success-color);"><i class="bi bi-grid-fill"></i> Events</a>
+      </div>
+    </div>
+    <div class="col-md-3 text-md-end mt-3 mt-md-0">
+       <a href="{{ url_for('hod.students') }}" class="btn btn-outline-light rounded-pill px-4 fw-bold">Manage Students</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-info">
+        <div class="card-body">
+            <div class="text-muted small text-uppercase fw-bold mb-1">Total Activities</div>
+            <div class="fs-3 fw-bold text-info">{{ all_count }}</div>
+        </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-success">
+        <div class="card-body">
+            <div class="text-muted small text-uppercase fw-bold mb-1">Published</div>
+            <div class="fs-3 fw-bold text-success">{{ pub_count }}</div>
+        </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-warning">
+        <div class="card-body">
+            <div class="text-muted small text-uppercase fw-bold mb-1">Drafts</div>
+            <div class="fs-3 fw-bold text-warning">{{ draft_count }}</div>
+        </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-primary">
+        <div class="card-body">
+            <div class="text-muted small text-uppercase fw-bold mb-1">Total Registrations</div>
+            <div class="fs-3 fw-bold text-primary">{{ reg_total }}</div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">All Activities</h4>
+  <form class="d-flex gap-2" method="get">
+    <select name="status" class="form-select w-auto">
+      <option value="">All Status</option>
+      {% for s in ['DRAFT', 'PUBLISHED', 'CLOSED'] %}
+        <option value="{{ s }}" {{ 'selected' if status == s else '' }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select name="category" class="form-select w-auto">
+      <option value="">All Categories</option>
+      {% for c in ['TECH', 'NON_TECH', 'DANCE', 'KANNADA', 'SPORTS', 'CULTURAL', 'OTHER'] %}
+        <option value="{{ c }}" {{ 'selected' if category == c else '' }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary">Filter</button>
+  </form>
+</div>
+
+<div class="dashboard-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-professional align-middle mb-0 table-hover">
+      <thead>
+        <tr>
+          <th>Title</th><th>Teacher</th><th>Date</th><th>Status</th><th>Joined</th><th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for activity, teacher_name, reg_count in activities %}
+          <tr>
+            <td class="fw-bold">{{ activity.title }}</td>
+            <td class="text-primary fw-semibold">{{ teacher_name }}</td>
+            <td class="text-muted">{{ activity.date }}</td>
+            <td><span class="badge badge-pill-custom bg-{{ 'success' if activity.status == 'PUBLISHED' else 'secondary' }} text-uppercase">{{ activity.status }}</span></td>
+            <td class="fw-bold text-dark">{{ reg_count }}</td>
+            <td class="text-end">
+                <div class="d-flex justify-content-end gap-2" style="max-width: 600px; flex-wrap: wrap; margin-left: auto;">
+                    <!-- Detail View -->
+                    <a href="{{ url_for('teacher.edit_activity', id=activity.id) }}" class="btn btn-sm btn-outline-info btn-action-custom" title="View Detail">
+                        <i class="bi bi-info-circle-fill"></i> <span>Detail</span>
+                    </a>
+                    
+                    <!-- Management Actions -->
+                    <a href="{{ url_for('hod.participants', id=activity.id) }}" class="btn btn-sm btn-outline-primary btn-action-custom" title="Manage Participants">
+                        <i class="bi bi-people-fill"></i> <span>List</span>
+                    </a>
+
+                    <a href="{{ url_for('hod.winners', id=activity.id) }}" class="btn btn-sm btn-outline-warning btn-action-custom" title="View Winners">
+                        <i class="bi bi-trophy-fill"></i> <span>Winners</span>
+                    </a>
+
+                    <a href="{{ url_for('teacher.report_view', id=activity.id) }}" class="btn btn-sm btn-outline-dark btn-action-custom" title="View Activity Report">
+                        <i class="bi bi-file-earmark-bar-graph-fill"></i> <span>Report</span>
+                    </a>
+
+                    <!-- Approval Workflow -->
+                    {% if activity.approval_status == 'PENDING' %}
+                        <a href="{{ url_for('hod.approve', id=activity.id) }}?action=APPROVE" class="btn btn-sm btn-outline-success btn-action-custom fw-bold" title="Approve Activity">
+                            <i class="bi bi-check-circle-fill"></i> <span>Approve</span>
+                        </a>
+                        <a href="{{ url_for('hod.reject', id=activity.id) }}" class="btn btn-sm btn-outline-danger btn-action-custom fw-bold" title="Reject & Feedback">
+                            <i class="bi bi-x-circle-fill"></i> <span>Reject</span>
+                        </a>
+                    {% else %}
+                        <span class="badge border border-success text-success bg-light rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-patch-check-fill"></i> <span>{{ activity.approval_status }}</span>
+                        </span>
+                    {% endif %}
+                </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-5">
+            <i class="bi bi-clipboard-x display-4 d-block mb-3 opacity-25"></i>
+            No activities pending review.
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

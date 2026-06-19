@@ -1,0 +1,159 @@
+{% extends "layout.html" %}
+
+{% block title %}Teacher Dashboard - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 mb-4 hero-banner text-white shadow-sm" style="background: linear-gradient(135deg, var(--navbar-bg), var(--primary-color)); border-radius: 20px;">
+  <div class="row align-items-center">
+    <div class="col-md-8">
+      <div class="h3 fw-bold mb-1">Teacher Dashboard</div>
+      <p class="text-white-50 mb-0 opacity-75">Control center for club activities and student engagements.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+       <a href="{{ url_for('teacher.new_activity', type='activity') }}" class="btn btn-light rounded-pill px-4 fw-bold text-primary shadow-sm">+ Create Activity</a>
+       <a href="{{ url_for('teacher.events') }}" class="btn btn-emerald rounded-pill px-4 ms-2 fw-bold text-white shadow-sm" style="background: var(--success-color);">Events</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm dashboard-card">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase fw-bold mb-1">My Activities</div>
+        <div class="fs-3 fw-bold">{{ total }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-success">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase fw-bold mb-1">Published</div>
+        <div class="fs-3 fw-bold text-success">{{ published }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-warning">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase fw-bold mb-1">Drafts</div>
+        <div class="fs-3 fw-bold text-warning">{{ drafts }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 border-0 shadow-sm dashboard-card border-start border-4 border-primary">
+      <div class="card-body">
+        <div class="text-muted small text-uppercase fw-bold mb-1">Total Registrations</div>
+        <div class="fs-3 fw-bold text-primary">{{ regs }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4 border-0 shadow-sm overflow-hidden" style="border-radius: 15px;">
+  <div class="card-body p-0">
+    <div class="timeline-bar">
+      <span class="timeline-label"><i class="bi bi-clock-history"></i> Progress Timeline</span>
+      <div class="timeline-nav">
+        {% for q in ['Q1','Q2','Q3','Q4'] %}
+          <a href="{{ url_for('teacher.quarterly_activities', q=q) }}" class="timeline-link">
+            Quarter {{ q[1] }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">My Activities</h4>
+  <form class="d-flex gap-2" method="get">
+    <select name="status" class="form-select w-auto">
+      <option value="">All Status</option>
+      {% for s in ['DRAFT', 'PUBLISHED', 'CLOSED'] %}
+        <option value="{{ s }}" {{ 'selected' if status == s else '' }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-primary">Filter</button>
+  </form>
+</div>
+
+{% if activities %}
+<div class="cards-grid">
+  {% for activity, reg_count in activities %}
+  <div class="activity-card">
+    <div class="activity-card-header">
+      <span class="activity-type-badge">Club Activity</span>
+      <h3 class="activity-card-title">{{ activity.title }}</h3>
+      <div class="activity-card-meta">
+        <div class="activity-card-meta-item">
+          <i class="bi bi-calendar3"></i>
+          <span>{{ activity.date }}</span>
+        </div>
+        <div class="activity-card-meta-item">
+          <i class="bi bi-geo-alt-fill"></i>
+          <span>{{ activity.location }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="activity-card-body">
+      <div class="activity-card-badges">
+        <span class="activity-badge status-{{ activity.status.lower() }}">{{ activity.status }}</span>
+        <span class="activity-badge approval-{{ activity.approval_status.lower() }}">{{ activity.approval_status }}</span>
+      </div>
+      
+      <div class="activity-card-stats">
+        <div class="activity-stat-item">
+          <span class="activity-stat-value">{{ reg_count }}</span>
+          <span class="activity-stat-label">Registered</span>
+        </div>
+        <div class="activity-stat-item">
+          <span class="activity-stat-value">
+            <i class="bi bi-{{ 'check-circle-fill' if activity.status == 'PUBLISHED' else 'clock-fill' }}"></i>
+          </span>
+          <span class="activity-stat-label">{{ 'Active' if activity.status == 'PUBLISHED' else 'Inactive' }}</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="activity-card-footer">
+      <div class="activity-card-actions">
+        <a href="{{ url_for('teacher.edit_activity', id=activity.id) }}" class="card-action-btn btn-primary-card" title="Edit">
+          <i class="bi bi-pencil-square"></i> Edit
+        </a>
+        <a href="{{ url_for('teacher.report_view', id=activity.id) }}" class="card-action-btn btn-outline-card" title="Report">
+          <i class="bi bi-file-earmark-bar-graph"></i> Report
+        </a>
+        <a href="{{ url_for('teacher.attendance', id=activity.id) }}" class="card-action-btn btn-success-card" title="Attendance">
+          <i class="bi bi-person-check-fill"></i> Attend
+        </a>
+        <a href="{{ url_for('teacher.participants', id=activity.id) }}" class="card-action-btn btn-outline-card" title="Participants">
+          <i class="bi bi-people-fill"></i> List
+        </a>
+        <a href="{{ url_for('teacher.winners', id=activity.id) }}" class="card-action-btn btn-outline-card" title="Winners">
+          <i class="bi bi-trophy-fill"></i> Winners
+        </a>
+        {% if activity.status == 'PUBLISHED' %}
+        <a href="{{ url_for('teacher.end_activity', id=activity.id) }}" class="card-action-btn btn-danger-card" title="Close">
+          <i class="bi bi-stop-circle-fill"></i> Close
+        </a>
+        {% endif %}
+        <form action="{{ url_for('teacher.delete_activity', id=activity.id) }}" method="POST" onsubmit="return confirm('Are you sure?')" style="flex: 1; min-width: 100px;">
+          <button type="submit" class="card-action-btn btn-danger-card w-100" title="Delete">
+            <i class="bi bi-trash3-fill"></i> Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="dashboard-card text-center py-5">
+  <i class="bi bi-inbox display-4 d-block mb-3 opacity-25"></i>
+  <p class="text-muted">You haven't created any activities yet.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+{% block title %}Certificate - {{ activity.title }}{% endblock %}
+
+{% block content %}
+<style>
+    body { background: #f8fafc; }
+    .cert-container { 
+        background: #fff; 
+        padding: 60px; 
+        border-radius: 20px; 
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border: 10px solid #f1f5f9;
+        text-align: center;
+        position: relative;
+    }
+    .cert-container::before {
+        content: "";
+        position: absolute;
+        top: 10px; left: 10px; right: 10px; bottom: 10px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        pointer-events: none;
+    }
+    .cert-header { font-size: 36px; font-weight: 800; color: #1e293b; margin-bottom: 5px; }
+    .cert-subheader { font-size: 20px; color: #64748b; margin-bottom: 40px; text-transform: uppercase; letter-spacing: 2px; }
+    .cert-name { font-size: 32px; font-weight: 700; color: #0284c7; margin: 20px 0; border-bottom: 2px solid #e2e8f0; display: inline-block; padding: 0 40px; }
+    .cert-text { font-size: 18px; color: #475569; margin-bottom: 10px; }
+    .cert-activity { font-size: 24px; font-weight: 700; color: #1e293b; margin-bottom: 30px; }
+    .cert-meta { font-size: 16px; color: #94a3b8; }
+    
+    @media print {
+        body { padding: 0; background: #fff; }
+        .no-print { display: none !important; }
+        .cert-container { box-shadow: none; border: 5px solid #000; padding: 40px; }
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="cert-container">
+            <div class="cert-header">Certificate of Participation</div>
+            <div class="cert-subheader">Event Management System</div>
+            
+            <div class="cert-text">This is to certify that</div>
+            <div class="cert-name">{{ current_user.name }}</div>
+            
+            <div class="cert-text">has successfully participated in</div>
+            <div class="cert-activity">“{{ activity.title }}”</div>
+            
+            <div class="cert-meta">
+                <div><i class="bi bi-calendar"></i> {{ activity.date }} &nbsp;&bull;&nbsp; <i class="bi bi-geo-alt"></i> {{ activity.location }}</div>
+            </div>
+            
+            <div class="mt-5 pt-4 no-print d-flex justify-content-center gap-2">
+                <button class="btn btn-dark px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> Print / Save PDF</button>
+                <a href="{{ url_for('student.index') }}" class="btn btn-outline-secondary px-4">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

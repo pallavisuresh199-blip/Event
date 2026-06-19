@@ -1,0 +1,201 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ 'Edit' if activity else 'Create' }} Activity - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h4 class="fw-bold mb-4">{{ 'Edit' if activity else 'Create' }} {{ act_type|capitalize if act_type else activity.type|capitalize if activity else 'Activity' }}</h4>
+        
+        <form method="post" enctype="multipart/form-data">
+          <input type="hidden" name="type" value="{{ act_type or activity.type or 'activity' }}">
+          
+          <div class="row g-3">
+            <div class="col-md-9">
+              <label class="form-label fw-bold">Title</label>
+              <input type="text" name="title" class="form-control" required value="{{ activity.title if activity else '' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-bold">Status</label>
+              <select name="status" class="form-select">
+                {% for s in ['DRAFT', 'PUBLISHED', 'CLOSED'] %}
+                  <option value="{{ s }}" {{ 'selected' if activity and activity.status == s else '' }}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- IIC Section -->
+            <div class="col-12">
+              <div class="card bg-light border-0 shadow-sm mt-3">
+                <div class="card-body">
+                  <h6 class="card-title text-primary fw-bold mb-3"><i class="bi bi-diagram-3"></i> Institutional Performance Monitoring System</h6>
+                  <div class="row g-3">
+                    <div class="col-md-3">
+                      <label class="form-label small">Quarter</label>
+                      <select name="iic_quarter" class="form-select form-select-sm">
+                        <option value="">- Select -</option>
+                        {% for q in ['Q1', 'Q2', 'Q3', 'Q4'] %}
+                          <option value="{{ q }}" {{ 'selected' if activity and activity.iic_quarter == q else '' }}>{{ q }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small">Level</label>
+                      <input type="text" name="iic_level" class="form-control form-control-sm" placeholder="e.g., L1, L2, L3, L4" value="{{ activity.iic_level if activity else '' }}">
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small">Mode</label>
+                      <select name="iic_mode" class="form-select form-select-sm">
+                        <option value="">- Select -</option>
+                        {% for m in ['Offline', 'Online', 'Hybrid'] %}
+                          <option value="{{ m }}" {{ 'selected' if activity and activity.iic_mode == m else '' }}>{{ m }}</option>
+                        {% endfor %}
+                      </select>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small">Weightage</label>
+                      <input type="number" step="0.01" name="weightage" class="form-control form-control-sm" value="{{ activity.weightage if activity else '0.00' }}">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">Key Outputs / Measurable Parameters</label>
+                      <textarea name="iic_key_outputs" class="form-control form-control-sm" rows="2">{{ activity.iic_key_outputs if activity else '' }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">KPI Metrics</label>
+                      <textarea name="iic_kpi_metrics" class="form-control form-control-sm" rows="2">{{ activity.iic_kpi_metrics if activity else '' }}</textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-bold">Description</label>
+              <textarea name="description" class="form-control" rows="4">{{ activity.description if activity else '' }}</textarea>
+            </div>
+
+            <div class="col-12 mt-3">
+              <label class="form-label fw-bold small text-uppercase">Activity Poster (Image - Optional)</label>
+              {% if activity and activity.poster_path %}
+                <div class="mb-2">
+                  <img src="{{ url_for('static', filename=activity.poster_path) }}" class="img-thumbnail" style="max-height: 100px;">
+                  <div class="small text-muted">Current Poster</div>
+                </div>
+              {% endif %}
+              <input type="file" name="poster" class="form-control" accept="image/*">
+              <div class="form-text small">Upload a poster or promotional image for this activity.</div>
+            </div>
+
+            {% if act_type == 'event' or (activity and activity.type == 'event') %}
+            <!-- Resource Person details for events -->
+            <div class="col-12">
+              <div class="card bg-light border-0 shadow-sm mt-3">
+                <div class="card-body">
+                  <h6 class="card-title text-success fw-bold mb-3"><i class="bi bi-person-badge"></i> Resource Person Details</h6>
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <label class="form-label small">Name</label>
+                      <input type="text" name="resource_person_name" class="form-control form-control-sm" value="{{ activity.resource_person_name if activity else '' }}">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small">Designation</label>
+                      <input type="text" name="resource_person_designation" class="form-control form-control-sm" value="{{ activity.resource_person_designation if activity else '' }}">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small">Organization</label>
+                      <input type="text" name="resource_person_org" class="form-control form-control-sm" value="{{ activity.resource_person_org if activity else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">Contact</label>
+                      <input type="text" name="resource_person_contact" class="form-control form-control-sm" value="{{ activity.resource_person_contact if activity else '' }}">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">Email</label>
+                      <input type="email" name="resource_person_email" class="form-control form-control-sm" value="{{ activity.resource_person_email if activity else '' }}">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Objectives</label>
+              <textarea name="objectives" class="form-control" rows="3">{{ activity.objectives if activity else '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Key Topics</label>
+              <textarea name="key_topics" class="form-control" rows="3">{{ activity.key_topics if activity else '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Benefits</label>
+              <textarea name="benefits" class="form-control" rows="3">{{ activity.benefits if activity else '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Outcomes</label>
+              <textarea name="outcomes" class="form-control" rows="3">{{ activity.outcomes if activity else '' }}</textarea>
+            </div>
+            {% endif %}
+
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Date</label>
+              <input type="date" name="date" class="form-control" required value="{{ activity.date|string if activity else '' }}">
+            </div>
+            {% if act_type == 'event' or (activity and activity.type == 'event') %}
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">End Date</label>
+              <input type="date" name="end_date" class="form-control" value="{{ activity.end_date|string if activity and activity.end_date else '' }}">
+            </div>
+            {% endif %}
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">Start Time</label>
+              <input type="time" name="start_time" class="form-control" required value="{{ activity.start_time.strftime('%H:%M') if activity and activity.start_time else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold">End Time</label>
+              <input type="time" name="end_time" class="form-control" required value="{{ activity.end_time.strftime('%H:%M') if activity and activity.end_time else '' }}">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label small fw-bold">Location</label>
+              <input type="text" name="location" class="form-control" required value="{{ activity.location if activity else '' }}">
+            </div>
+
+            {% if act_type != 'event' and (not activity or activity.type != 'event') %}
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Capacity</label>
+              <input type="number" name="capacity" class="form-control" value="{{ activity.capacity if activity else '0' }}">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Club Type</label>
+              <select name="team_mode" class="form-select">
+                <option value="SINGLE" {{ 'selected' if activity and activity.team_mode == 'SINGLE' else '' }}>Individual Only</option>
+                <option value="TEAM" {{ 'selected' if activity and activity.team_mode == 'TEAM' else '' }}>Team Only</option>
+                <option value="BOTH" {{ 'selected' if not activity or activity.team_mode == 'BOTH' else '' }}>Both (Indiv/Team)</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Category</label>
+              <select name="club_category" class="form-select">
+                {% for c in ['TECH','NON_TECH','DANCE','KANNADA','SPORTS','CULTURAL','OTHER'] %}
+                  <option value="{{ c }}" {{ 'selected' if activity and activity.club_category == c else '' }}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold">Reg. Deadline</label>
+              <input type="datetime-local" name="reg_deadline" class="form-control" value="{{ activity.reg_deadline.strftime('%Y-%m-%dT%H:%M') if activity and activity.reg_deadline else '' }}">
+            </div>
+            {% endif %}
+
+            <div class="col-12 mt-4 text-end">
+              <a href="{{ url_for('teacher.index') }}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary px-5">Save {{ act_type|capitalize or 'Activity' }}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

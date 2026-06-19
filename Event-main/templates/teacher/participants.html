@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block title %}Participants - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Participants – {{ activity.title }}</h4>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('teacher.attendance', id=activity.id) }}" class="btn btn-primary btn-sm">Mark Attendance</a>
+        <a href="{{ url_for('teacher.index') }}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="bg-light text-uppercase small fw-bold">
+        <tr>
+          <th class="px-4">Sl.No</th>
+          {% if team_mode != 'SINGLE' %}
+            <th>Team Name</th>
+          {% endif %}
+          <th>Name</th>
+          <th>USN</th>
+          <th>Dept</th>
+          <th>Sem</th>
+          <th class="px-4">Joined At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% set ns = namespace(sl_no=0) %}
+        {% for team_name, name, usn, dept, sem, joined_at, is_lead in participants %}
+          {% if is_lead %}
+            {% set ns.sl_no = ns.sl_no + 1 %}
+          {% endif %}
+          <tr>
+            <td class="px-4 text-muted small">{{ ns.sl_no if is_lead else '' }}</td>
+            {% if team_mode != 'SINGLE' %}
+              <td>{{ team_name or '-' }}</td>
+            {% endif %}
+            <td>
+              {{ name }}
+              {% if is_lead and team_mode != 'SINGLE' %}
+                <span class="badge bg-primary ms-1" style="font-size: 0.75em;">Lead</span>
+              {% endif %}
+            </td>
+            <td>{{ usn or '-' }}</td>
+            <td>{{ dept or '-' }}</td>
+            <td>{{ sem|format_semester|safe }}</td>
+            <td class="px-4 small">{{ joined_at.strftime('%d %b %Y, %H:%M') }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="{{ 7 if team_mode != 'SINGLE' else 6 }}" class="text-center text-muted py-5">No participants yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+Triggering get_db()...
+Describing activity_winners...
+Columns found:
+- id (int(11))
+- activity_id (int(11))
+- position (enum('FIRST','SECOND','THIRD'))
+- team_name (varchar(120))
+- winner_name (varchar(160))
+- image_path (varchar(255))
+- created_at (datetime)

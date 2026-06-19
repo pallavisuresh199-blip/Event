@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block title %}End Activity - {{ activity.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <h4 class="fw-bold mb-4">Conclude Activity: {{ activity.title }}</h4>
+                <p class="text-muted mb-4">Provide details to close this activity and generate the final report.</p>
+                
+                <form method="post" enctype="multipart/form-data">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase">Duration (Minutes)</label>
+                            <input type="number" name="duration_minutes" class="form-control form-control-lg" placeholder="e.g. 120" value="{{ activity.duration_minutes or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase">Funds Utilized (INR)</label>
+                            <input type="number" step="0.01" name="funds_utilized" class="form-control form-control-lg" placeholder="0.00" value="{{ activity.funds_utilized or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase">Faculty Participated</label>
+                            <input type="number" name="faculty_participated" class="form-control form-control-lg" placeholder="0" value="{{ activity.faculty_participated or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-uppercase">Students Participated</label>
+                            <input type="number" name="student_participated" class="form-control form-control-lg" placeholder="0" value="{{ activity.student_participated or '' }}">
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-uppercase">Feedback URL</label>
+                            <input type="url" name="feedback_url" class="form-control form-control-lg" placeholder="https://forms.gle/..." value="{{ activity.feedback_url or '' }}">
+                            <div class="form-text small">Link to an external feedback form.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-uppercase">Attendance List (Image)</label>
+                            <input type="file" name="attendance_list" class="form-control form-control-lg" accept="image/*">
+                            <div class="form-text small">Upload an image of the physical attendance sheet (Optional).</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-uppercase">Spot Registrations (USNs)</label>
+                            <textarea name="spot_registrations" class="form-control" rows="3" placeholder="Enter USNs separated by commas or lines..."></textarea>
+                            <div class="form-text small">Automatically registers and marks these students as attended.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-5">
+                        <button type="submit" class="btn btn-danger btn-lg">Conclude & Close Activity</button>
+                        <a href="{{ url_for('teacher.index') }}" class="btn btn-light">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
